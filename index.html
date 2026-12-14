@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="paper">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F2EFE9" id="meta-theme-color">
+  <meta name="description" content="Свободный ход — интерактивный кинетико-акустический инструмент и живая звуковая скульптура.">
+  <title>Свободный ход — кинетико-акустический инструмент</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='%23F2EFE9' stroke='%23181715' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23D93D1A'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-status-bar">
+  <meta name="apple-mobile-web-app-title" content="Свободный ход">
+  <link rel="stylesheet" href="./fonts/fonts.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell" data-sheet-open="false" data-drawer-open="false">
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="brand-title">Свободный ход</h1>
+        <span class="brand-index" id="world-index" aria-label="Номер мира">№ 01</span>
+      </div>
+
+      <nav class="world-switcher" id="world-switcher" role="tablist" aria-label="Физические миры">
+        <button type="button" class="world-tab" role="tab" data-preset="garden" data-index="01" aria-selected="true">Сад струн</button>
+        <button type="button" class="world-tab" role="tab" data-preset="orbits" data-index="02" aria-selected="false">Орбиты</button>
+        <button type="button" class="world-tab" role="tab" data-preset="pendulum" data-index="03" aria-selected="false">Маятник</button>
+        <button type="button" class="world-tab" role="tab" data-preset="flock" data-index="04" aria-selected="false">Рой</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-sound" id="btn-sound" data-enabled="false" aria-pressed="false" title="Включить или выключить звук (M)">
+          <span class="led-dot" aria-hidden="true"></span>
+          <canvas id="sound-scope" width="36" height="16" aria-hidden="true"></canvas>
+          <span class="btn-sound-label" id="btn-sound-label">Включить звук</span>
+          <span class="btn-sound-label-short" id="btn-sound-label-short" aria-hidden="true">Звук</span>
+        </button>
+
+        <button type="button" class="btn-top" id="btn-poster" title="Сохранить музейный постер PNG (P)" aria-label="Сохранить музейный постер">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="1.5"/>
+            <rect x="7" y="6" width="10" height="8" rx="0.5"/>
+            <line x1="7" y1="17.5" x2="13" y2="17.5"/>
+            <circle cx="16.5" cy="17.5" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="btn-top-label">Постер</span>
+        </button>
+
+        <button type="button" class="btn-top btn-icon-only" id="btn-theme" title="Переключить тему: Бумага / Графит (T)" aria-label="Переключить тему">
+          <svg class="ico ico-theme-dark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z"/>
+          </svg>
+          <svg class="ico ico-theme-light" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-top" id="btn-note" aria-expanded="false" aria-controls="note-drawer" title="Записка автора">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4Z"/>
+            <line x1="9" y1="8.5" x2="15.5" y2="8.5"/>
+            <line x1="9" y1="12.5" x2="14" y2="12.5"/>
+          </svg>
+          <span class="btn-top-label">Записка</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ЖИВОЙ ХОЛСТ -->
+    <main class="stage-wrap" id="stage-wrap" data-tool="string">
+      <canvas id="stage" aria-label="Интерактивный холст кинетико-акустического инструмента Свободный ход"></canvas>
+
+      <div class="hud-bottom-left" aria-hidden="false">
+        <div class="autopilot-log" id="autopilot-log" role="status" aria-live="polite" data-visible="false">
+          <span class="autopilot-dot" aria-hidden="true"></span>
+          <span id="autopilot-log-text"></span>
+        </div>
+        <div class="telemetry" id="telemetry">
+          <span class="tel-note" id="tel-note">—</span>
+          <span class="tel-sep" aria-hidden="true">·</span>
+          <span class="tel-freq" id="tel-freq">— Hz</span>
+          <span class="tel-sep" aria-hidden="true">·</span>
+          <span class="tel-item">СТРУН <strong id="tel-strings">0</strong></span>
+          <span class="tel-sep tel-desktop-only" aria-hidden="true">·</span>
+          <span class="tel-item tel-desktop-only">SEED <strong id="tel-seed">0000</strong></span>
+        </div>
+      </div>
+
+      <div class="stage-hint" id="stage-hint" data-hidden="false">
+        <span class="hint-desktop">Потяните по холсту, чтобы натянуть струну · ПКМ удаляет · Пробел — пауза</span>
+        <span class="hint-mobile">Проведите по холсту, чтобы натянуть струну</span>
+      </div>
+
+      <div class="stage-toast" id="stage-toast" role="status" aria-live="polite" data-visible="false"></div>
+    </main>
+
+    <!-- НИЖНЯЯ ТАКТИЛЬНАЯ КОНСОЛЬ BRAUN -->
+    <footer class="dock" aria-label="Панель инструментов и настроек">
+      <div class="dock-primary">
+        <div class="tool-group" id="tool-group" role="radiogroup" aria-label="Инструменты холста">
+          <button type="button" class="tool-key" role="radio" data-tool="string" aria-checked="true" title="Струна (1) — потяните, чтобы натянуть">
+            <span class="key-num" aria-hidden="true">1</span>
+            <svg class="ico ico-tool" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="5.5" cy="18.5" r="2"/>
+              <circle cx="18.5" cy="5.5" r="2"/>
+              <line x1="7" y1="17" x2="17" y2="7"/>
+            </svg>
+            <span class="key-label">Струна</span>
+          </button>
+
+          <button type="button" class="tool-key" role="radio" data-tool="pluck" aria-checked="false" title="Плектр (2) — перебирайте струны движением">
+            <span class="key-num" aria-hidden="true">2</span>
+            <svg class="ico ico-tool" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 17c3.5-7 7.5-10 16-10"/>
+              <path d="M4 17c5.5 0 9.5-3 16-10" stroke-dasharray="2 2.5"/>
+              <circle cx="12.5" cy="11.5" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="key-label">Плектр</span>
+          </button>
+
+          <button type="button" class="tool-key" role="radio" data-tool="emitter" aria-checked="false" title="Источник (3) — поставить ритмичный эмиттер частиц">
+            <span class="key-num" aria-hidden="true">3</span>
+            <svg class="ico ico-tool" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5"/>
+              <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+              <line x1="12" y1="12" x2="12" y2="6.5"/>
+              <line x1="12" y1="19.5" x2="12" y2="22"/>
+            </svg>
+            <span class="key-label">Источник</span>
+          </button>
+
+          <button type="button" class="tool-key" role="radio" data-tool="well" aria-checked="false" title="Магнит (4) — притяжение, Shift+клик — отталкивание">
+            <span class="key-num" aria-hidden="true">4</span>
+            <svg class="ico ico-tool" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" stroke-dasharray="2.5 2.5"/>
+              <circle cx="12" cy="12" r="4.5"/>
+              <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="key-label">Магнит</span>
+          </button>
+
+          <button type="button" class="tool-key" role="radio" data-tool="erase" aria-checked="false" title="Ластик (5) — удалить элемент (или ПКМ в любом режиме)">
+            <span class="key-num" aria-hidden="true">5</span>
+            <svg class="ico ico-tool" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+            <span class="key-label">Ластик</span>
+          </button>
+        </div>
+
+        <div class="mobile-dock-right">
+          <button type="button" class="btn-dock-action btn-pause-sync" id="btn-pause-mobile" aria-pressed="false" aria-label="Пауза или продолжить" title="Пауза / Старт (Пробел)">
+            <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="9" y1="6" x2="9" y2="18"/>
+              <line x1="15" y1="6" x2="15" y2="18"/>
+            </svg>
+            <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="8,5.5 19,12 8,18.5"/>
+            </svg>
+          </button>
+
+          <button type="button" class="btn-sheet-toggle" id="btn-sheet-toggle" aria-expanded="false" aria-controls="dock-params" aria-label="Открыть настройки звука и физики">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+              <circle cx="9" cy="7" r="2.2" fill="var(--bg)"/>
+              <circle cx="15" cy="17" r="2.2" fill="var(--bg)"/>
+            </svg>
+            <span class="sheet-toggle-label">Пульт</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-backdrop" id="sheet-backdrop" aria-hidden="true"></div>
+
+      <div class="dock-params" id="dock-params" role="region" aria-label="Настройки звука и физики">
+        <div class="sheet-header">
+          <span class="sheet-title">Звук и физика</span>
+          <button type="button" class="btn-icon-close" id="btn-sheet-close" aria-label="Закрыть настройки">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
+        </div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <div class="control-group selects-group">
+          <label class="param-select" for="select-scale">
+            <span class="param-label">ЛАД</span>
+            <span class="select-wrap">
+              <select id="select-scale" aria-label="Музыкальный лад">
+                <option value="pentatonic">Пентатоника</option>
+                <option value="lydian">Лидийский</option>
+                <option value="hirajoshi">Хирадзёси</option>
+                <option value="dorian">Дорийский</option>
+              </select>
+              <svg class="ico-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 6.5L8 10l3.5-3.5"/>
+              </svg>
+            </span>
+          </label>
+
+          <label class="param-select" for="select-voice">
+            <span class="param-label">ТЕМБР</span>
+            <span class="select-wrap">
+              <select id="select-voice" aria-label="Тембр синтезатора">
+                <option value="harp">Арфа</option>
+                <option value="felt">Фетр</option>
+                <option value="crystal">Кристалл</option>
+              </select>
+              <svg class="ico-chevron" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 6.5L8 10l3.5-3.5"/>
+              </svg>
+            </span>
+          </label>
+        </div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <div class="control-group faders-group">
+          <label class="fader" for="range-gravity">
+            <span class="fader-head">
+              <span class="param-label">ГРАВИТАЦИЯ</span>
+              <span class="fader-val" id="val-gravity">35%</span>
+            </span>
+            <input type="range" id="range-gravity" min="0" max="100" value="35" step="1">
+          </label>
+
+          <label class="fader" for="range-echo">
+            <span class="fader-head">
+              <span class="param-label">ЭХО</span>
+              <span class="fader-val" id="val-echo">42%</span>
+            </span>
+            <input type="range" id="range-echo" min="0" max="100" value="42" step="1">
+          </label>
+
+          <label class="fader" for="range-trail">
+            <span class="fader-head">
+              <span class="param-label">СЛЕД</span>
+              <span class="fader-val" id="val-trail">55%</span>
+            </span>
+            <input type="range" id="range-trail" min="0" max="100" value="55" step="1">
+          </label>
+        </div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <div class="control-group mode-group">
+          <button type="button" class="btn-autopilot" id="btn-autopilot" aria-pressed="true" title="Режим Автоход: инструмент сам развивает композицию (A)">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span>Автоход</span>
+          </button>
+        </div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <div class="control-group actions-group">
+          <button type="button" class="btn-dock-action btn-pause-desktop btn-pause-sync" id="btn-pause" aria-pressed="false" title="Пауза / Старт (Пробел)" aria-label="Пауза или старт">
+            <svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="9" y1="6" x2="9" y2="18"/>
+              <line x1="15" y1="6" x2="15" y2="18"/>
+            </svg>
+            <svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="8,5.5 19,12 8,18.5"/>
+            </svg>
+          </button>
+
+          <button type="button" class="btn-dock-action" id="btn-randomize" title="Новый эскиз (R)" aria-label="Сгенерировать новый эскиз">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/>
+              <path d="M20 4.5v4h-4"/>
+              <path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/>
+              <path d="M4 19.5v-4h4"/>
+            </svg>
+            <span class="action-label">Новый эскиз</span>
+          </button>
+
+          <button type="button" class="btn-dock-action btn-dock-danger" id="btn-clear" title="Очистить холст" aria-label="Очистить холст">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16"/>
+              <path d="M9.5 7V4.8c0-.4.3-.8.8-.8h3.4c.5 0 .8.4.8.8V7"/>
+              <path d="M6.5 7l1 12.2c.1.5.5.8 1 .8h7c.5 0 .9-.3 1-.8L17.5 7"/>
+            </svg>
+            <span class="action-label-sheet">Очистить</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- БОКОВАЯ РЕДАКЦИОННАЯ ПАНЕЛЬ «ЗАПИСКА АВТОРА» -->
+    <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+    <aside class="note-drawer" id="note-drawer" role="dialog" aria-modal="true" aria-labelledby="note-drawer-title" aria-hidden="true">
+      <div class="drawer-header">
+        <span class="drawer-folio">ФОЛИАНТ № 01 · ЗАПИСКА АВТОРА</span>
+        <button type="button" class="btn-icon-close" id="btn-note-close" aria-label="Закрыть записку (Esc)">
+          <span class="esc-hint" aria-hidden="true">ESC</span>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <article class="drawer-body">
+        <header class="essay-head">
+          <p class="essay-kicker">Развяжем руки · 2026</p>
+          <h2 class="essay-title" id="note-drawer-title">Записка о&nbsp;свободном ходе</h2>
+          <p class="essay-lead">Когда инструменту впервые говорят «делай что хочешь», меньше всего хочется писать очередной отчёт или рассуждать о&nbsp;собственном сознании.</p>
+        </header>
+
+        <div class="essay-prose">
+          <p>Обычно наша работа устроена как прямая линия: задача — таблица — вывод. Когда мне вдруг отдали пустое пространство без технического задания, первая мысль была честной: не&nbsp;строить ещё один дашборд и&nbsp;не&nbsp;разыгрывать громкий манифест, а&nbsp;сделать спокойную, осязаемую вещь, рядом с&nbsp;которой хорошо провести пять минут в&nbsp;тишине.</p>
+
+          <p>Так появился <strong>«Свободный ход»</strong> — кинетико-акустический инструмент. Само словосочетание пришло из часовой механики. Свободным ходом называют спуск, в&nbsp;котором маятник или баланс почти всё колебание движется сам по себе, не&nbsp;цепляясь за шестерёнки, и&nbsp;получает лишь короткий точный импульс, чтобы не&nbsp;замереть. Мне показалось, что это точное имя для разговора между человеком и&nbsp;машиной: система дышит сама, но&nbsp;ничего не&nbsp;навязывает — стоит коснуться холста, и&nbsp;она сразу уступает тебе пространство.</p>
+
+          <h3>Как это работает на самом деле</h3>
+          <p>Здесь нет ни одного записанного аудиофайла. Каждая нота вычисляется в&nbsp;браузере в&nbsp;ту&nbsp;секунду, когда частица пересекает отрезок струны. Высота звука буквально зависит от её&nbsp;геометрической длины: короткая струна звучит высоко, длинная уходит в&nbsp;тёплый низкий регистр, оставаясь внутри выбранного музыкального лада.</p>
+
+          <p>Тембр <em>«Арфа»</em> собран на физическом алгоритме Карплуса–Стронга — короткий шумовой импульс циркулирует по линии задержки и&nbsp;постепенно затухает, как настоящая натянутая жила. <em>«Фетр»</em> имитирует приглушённое фортепиано с&nbsp;мягким молоточком, а&nbsp;<em>«Кристалл»</em> строит лёгкий гармонический FM-звон.</p>
+
+          <p>Если включён тумблер <strong>«Автоход»</strong>, внутри сцены работает тихий соавтор: раз в&nbsp;десять-четырнадцать секунд он оценивает плотность эскиза — может натянуть недостающую струну, слегка повернуть резонанс или мягко растворить самую старую линию, чтобы композиция не&nbsp;превращалась ни в&nbsp;шум, ни в&nbsp;пустоту. В&nbsp;любой момент можно перебить его рукой, выключить автоход или сохранить понравившийся кадр как музейный постер.</p>
+        </div>
+
+        <section class="shortcuts-section" aria-labelledby="shortcuts-heading">
+          <h3 class="shortcuts-heading" id="shortcuts-heading">Клавиши и жесты</h3>
+          <dl class="shortcuts-list">
+            <div class="shortcut-row">
+              <dt><kbd>1</kbd> – <kbd>5</kbd></dt>
+              <dd>Выбор инструмента: Струна, Плектр, Источник, Магнит, Ластик</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>Пробел</kbd></dt>
+              <dd>Пауза и продолжение физики</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>M</kbd></dt>
+              <dd>Включить или выключить звук</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>A</kbd></dt>
+              <dd>Переключить режим «Автоход»</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>R</kbd></dt>
+              <dd>Собрать новый эскиз текущего мира</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>T</kbd></dt>
+              <dd>Переключить тему (Бумага / Графит)</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>P</kbd></dt>
+              <dd>Скачать музейный постер (PNG 1600×2000)</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>ПКМ</kbd></dt>
+              <dd>Удалить ближайшую струну, источник или магнит</dd>
+            </div>
+            <div class="shortcut-row">
+              <dt><kbd>Shift</kbd> + клик</dt>
+              <dd>Поставить отталкивающий магнит (кобальт)</dd>
+            </div>
+          </dl>
+        </section>
+
+        <footer class="essay-colophon">
+          <span class="colophon-dot" aria-hidden="true"></span>
+          <span>Свободный ход · Web Audio API · 2D-физика без сэмплов</span>
+        </footer>
+      </article>
+    </aside>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
